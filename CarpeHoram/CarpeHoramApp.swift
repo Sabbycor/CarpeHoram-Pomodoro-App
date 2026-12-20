@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct CarpeHoramApp: App {
@@ -13,5 +14,6 @@ struct CarpeHoramApp: App {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(for: FocusSession.self) // attiva swift Data - questa riga crea il database e lo rende disponibile a tutte le viste.
     }
 }
