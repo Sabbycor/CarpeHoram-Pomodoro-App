@@ -19,6 +19,18 @@ class ViewModel: ObservableObject {
     @Published var workTimeRemaining = 25 * 60
     @Published var shortBreakTimeRemaining = 5 * 60
     @Published var longBreakTimeRemaining = 15 * 60
+    @Published var currentPhase: TimerPhase = .focus
+    @Published var completedSessionCount = 0
+    @Published var lastCompletedSessionType = ""
+    @Published var lastCompletedSessionDuration = 0
+
+    private var completedPomodoros = 0
+
+    enum TimerPhase {
+        case focus
+        case shortBreak
+        case longBreak
+    }
 
     var workTimer: Timer?
     var breakTimer: Timer?
@@ -35,8 +47,7 @@ class ViewModel: ObservableObject {
             if self.workTimeRemaining > 0 {
                 self.workTimeRemaining -= 1
             } else {
-                self.workTimer?.invalidate()
-                self.focusTimerMode = .paused
+                self.completeWorkSession()
             }
         }
         focusTimerMode = .running
@@ -48,8 +59,7 @@ class ViewModel: ObservableObject {
             if self.shortBreakTimeRemaining > 0 {
                 self.shortBreakTimeRemaining -= 1
             } else {
-                self.breakTimer?.invalidate()
-                self.shortBreakTimerMode = .paused
+                self.completeShortBreakSession()
             }
         }
         shortBreakTimerMode = .running
@@ -61,11 +71,44 @@ class ViewModel: ObservableObject {
             if self.longBreakTimeRemaining > 0 {
                 self.longBreakTimeRemaining -= 1
             } else {
-                self.breakTimer?.invalidate()
-                self.longBreakTimerMode = .paused
+                self.completeLongBreakSession()
             }
         }
         longBreakTimerMode = .running
+    }
+
+    func completeWorkSession() {
+        workTimer?.invalidate()
+        completedPomodoros += 1
+        recordCompletedSession(type: "focus", duration: focusDuration)
+        workTimeRemaining = focusDuration * 60
+
+        if completedPomodoros == 3 {
+            currentPhase = .longBreak
+            startLongBreakTimer()
+        } else {
+            currentPhase = .shortBreak
+            startShortBreakTimer()
+        }
+
+        focusTimerMode = .start
+    }
+
+    func completeShortBreakSession() {
+        breakTimer?.invalidate()
+        recordCompletedSession(type: "rest", duration: shortRestDuration)
+        shortBreakTimerMode = .start
+        shortBreakTimeRemaining = shortRestDuration * 60
+        currentPhase = .focus
+    }
+
+    func completeLongBreakSession() {
+        breakTimer?.invalidate()
+        recordCompletedSession(type: "rest", duration: longRestDuration)
+        longBreakTimerMode = .start
+        longBreakTimeRemaining = longRestDuration * 60
+        completedPomodoros = 0
+        currentPhase = .focus
     }
 
     func pauseTimers() {
@@ -82,9 +125,17 @@ class ViewModel: ObservableObject {
         focusTimerMode = .start
         shortBreakTimerMode = .start
         longBreakTimerMode = .start
+        currentPhase = .focus
+        completedPomodoros = 0
         workTimeRemaining = focusDuration * 60
         shortBreakTimeRemaining = shortRestDuration * 60
         longBreakTimeRemaining = longRestDuration * 60
+    }
+
+    private func recordCompletedSession(type: String, duration: Int) {
+        lastCompletedSessionType = type
+        lastCompletedSessionDuration = duration
+        completedSessionCount += 1
     }
 
     func secondsToMinutesAndSeconds(_ seconds: Int) -> String {

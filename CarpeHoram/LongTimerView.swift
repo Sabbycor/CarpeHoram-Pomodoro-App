@@ -19,6 +19,11 @@ struct LongTimerView: View {
            Color.lapis.edgesIgnoringSafeArea(.all)
            VStack {
                Spacer()
+               Image("LongRestIllustration")
+                   .resizable()
+                   .scaledToFit()
+                   .frame(width: 300, height: 176)
+                   .accessibilityLabel("Medieval illustration of a winged creature")
                Text(viewModel.secondsToMinutesAndSeconds(viewModel.longBreakTimeRemaining))
                    .font(.custom("Palatino", size: 100))
                    .foregroundColor(.lightVellum)
@@ -27,17 +32,21 @@ struct LongTimerView: View {
                
                HStack(alignment: .center, spacing: 30) {
                    
-                   if viewModel.longBreakTimerMode == .running || viewModel.longBreakTimerMode == .paused {
-                       
-                       Button(action: {
-                           viewModel.resetTimers()
-                       }) {
-                           Image(systemName: "xmark")
-                               .foregroundColor(.ink)
-                               .font(.system(size: 30))
-                               .bold()
+                   Group {
+                       if viewModel.longBreakTimerMode == .running || viewModel.longBreakTimerMode == .paused {
+                           Button(action: {
+                               viewModel.resetTimers()
+                           }) {
+                               Image(systemName: "xmark")
+                                   .foregroundColor(.ink)
+                                   .font(.system(size: 30))
+                                   .bold()
+                           }
+                       } else {
+                           Color.clear
                        }
                    }
+                   .frame(width: 44, height: 44)
                    
                    Button(action: {
                        if viewModel.longBreakTimerMode == .running || viewModel.longBreakTimerMode == .paused {
@@ -59,12 +68,12 @@ struct LongTimerView: View {
 
                                )
                        }
-                   }.padding()
+                   }
+                   .padding()
+                   .accessibilityIdentifier("timer.playPause.longRest")
                    
-                   HStack {
-                       
+                   Group {
                        if viewModel.longBreakTimerMode == .running || viewModel.longBreakTimerMode == .paused {
-                           
                            Button(action: {
                                viewModel.advanceOneMinuteForward()
                            }) {
@@ -73,9 +82,11 @@ struct LongTimerView: View {
                                    .font(.system(size: 30))
                                    .bold()
                            }
+                       } else {
+                           Color.clear
                        }
-                       
-                   }.padding()
+                   }
+                   .frame(width: 44, height: 44)
                }
                
            }.padding(.bottom, 10)

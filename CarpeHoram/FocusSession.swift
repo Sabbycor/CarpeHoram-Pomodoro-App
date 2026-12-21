@@ -14,11 +14,26 @@ import SwiftData
 class FocusSession {
     var date: Date
     var durationMinutes: Int
-    var type: String   //"focus", "shortBreak", "longBreak"
+    var type: String
 
     init(date: Date = .now, durationMinutes: Int, type: String) {
         self.date = date
         self.durationMinutes = durationMinutes
         self.type = type
+    }
+}
+
+@MainActor
+enum FocusSessionStore {
+    static func saveLastCompletedSession(
+        from viewModel: ViewModel,
+        in context: ModelContext
+    ) throws {
+        let session = FocusSession(
+            durationMinutes: viewModel.lastCompletedSessionDuration,
+            type: viewModel.lastCompletedSessionType
+        )
+        context.insert(session)
+        try context.save()
     }
 }

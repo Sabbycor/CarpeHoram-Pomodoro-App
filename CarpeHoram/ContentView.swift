@@ -1,63 +1,34 @@
-//
-//  ContentView.swift
-//  CarpeHoram
-//
-//  Created by Sabrina Corrado on 20/12/2026.
-//
-
 import SwiftUI
+import SwiftData
 
-enum AppTab: String, CaseIterable {
+enum AppTab: String, CaseIterable, Identifiable {
     case pomodoro = "POMODORO"
     case rest = "REST"
     case stats = "STATS"
+
+    var id: Self { self }
 }
 
 struct ContentView: View {
-    
+    @Environment(\.modelContext) private var modelContext
     @StateObject private var viewModel = ViewModel()
-    @State private var selectedTab: AppTab = .pomodoro
+    @StateObject private var soundscapePlayer = SoundscapePlayer()
 
     var body: some View {
-        ZStack {
-            
-            VStack(spacing: 0) {
-                
-                switch selectedTab {
-                    
-                case .pomodoro:
-                    FocusView(viewModel: viewModel)
-                case .rest:
-                    ShortRestView(viewModel: viewModel)
-                case .stats:
-                    StatsView()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-
-                // Barra di selezione - simile a ClickAlarmClock
-                
-                HStack(spacing: 28) {
-                    ForEach(AppTab.allCases, id: \.self) { tab in
-                        Text(tab.rawValue.uppercased())
-                            .font(.custom("Palatino-Bold", size: 20))
-                            .tracking(2)
-                            .foregroundStyle(selectedTab == tab ? Color.cinnabar : Color.ink)
-                            .contentShape(Rectangle())
-                            .onTapGesture {
-                                selectedTab = tab
-                            }
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(Color.lightVellum)
-                .padding()
+        StartView(viewModel: viewModel, soundscapePlayer: soundscapePlayer)
+            .onChange(of: viewModel.completedSessionCount) { _, _ in
+                do {
+                    try FocusSessionStore.saveLastCompletedSession(
+                        from: viewModel,
+                        in: modelContext
+                    )
+                } catch {
+                    print("Failed to save completed session: \(error)")
                 }
             }
-        }
     }
+}
 
-    
 #Preview {
     ContentView()
 }

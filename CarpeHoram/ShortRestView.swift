@@ -6,8 +6,6 @@
 //
 
 
-// debugga la pausa. C'è il problema dello stack non allineato e i bottoni a causa dell'altro HStack è disallineato.
-
 // aggiungi frecce a dx e sx così puoi passare dal timer breve al lungo. O il componente ufficiale per switchare || vedi come si chiama T-T
 
 import SwiftUI
@@ -24,7 +22,13 @@ struct ShortRestView: View {
             VStack {
                 
                 Spacer()
-                
+
+                Image("ShortRestIllustration")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 300, height: 245)
+                    .accessibilityLabel("Medieval illustration of a dragon over a sea")
+
                 Text(viewModel.secondsToMinutesAndSeconds(viewModel.shortBreakTimeRemaining))
                     .font(.custom("Palatino", size: 100))
                     .foregroundColor(.lightVellum)
@@ -33,17 +37,21 @@ struct ShortRestView: View {
                 
                 HStack(alignment: .center, spacing: 30) {
                     
-                    if viewModel.shortBreakTimerMode == .running || viewModel.shortBreakTimerMode == .paused {
-                        
-                        Button(action: {
-                            viewModel.resetTimers()
-                        }) {
-                            Image(systemName: "xmark")
-                                .foregroundColor(.ink)
-                                .font(.system(size: 30))
-                                .bold()
+                    Group {
+                        if viewModel.shortBreakTimerMode == .running || viewModel.shortBreakTimerMode == .paused {
+                            Button(action: {
+                                viewModel.resetTimers()
+                            }) {
+                                Image(systemName: "xmark")
+                                    .foregroundColor(.ink)
+                                    .font(.system(size: 30))
+                                    .bold()
+                            }
+                        } else {
+                            Color.clear
                         }
                     }
+                    .frame(width: 44, height: 44)
                     
                     Button(action: {
                         if viewModel.shortBreakTimerMode == .running || viewModel.shortBreakTimerMode == .paused {
@@ -66,14 +74,12 @@ struct ShortRestView: View {
 
                                 )
                         }
-                    }.padding()
+                    }
+                    .padding()
+                    .accessibilityIdentifier("timer.playPause.shortRest")
                     
-                    
-                    // qui è il problema dell'allineamento del bottone secondo me!
-                    HStack {
-                        
+                    Group {
                         if viewModel.shortBreakTimerMode == .running || viewModel.shortBreakTimerMode == .paused {
-                            
                             Button(action: {
                                 viewModel.advanceOneMinuteForward()
                             }) {
@@ -82,9 +88,11 @@ struct ShortRestView: View {
                                     .font(.system(size: 30))
                                     .bold()
                             }
+                        } else {
+                            Color.clear
                         }
-                        
-                    }.padding()
+                    }
+                    .frame(width: 44, height: 44)
                 }
                 
             }.padding(.bottom, 10)
