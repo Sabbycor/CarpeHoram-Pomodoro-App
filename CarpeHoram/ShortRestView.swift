@@ -7,6 +7,9 @@
 
 
 // debugga la pausa. C'è il problema dello stack non allineato e i bottoni a causa dell'altro HStack è disallineato.
+
+// aggiungi frecce a dx e sx così puoi passare dal timer breve al lungo. O il componente ufficiale per switchare || vedi come si chiama T-T
+
 import SwiftUI
 
 struct ShortRestView: View {

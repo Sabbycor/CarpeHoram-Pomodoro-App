@@ -34,7 +34,8 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
 
-                // Barra di selezione
+                // Barra di selezione - simile a ClickAlarmClock
+                
                 HStack(spacing: 28) {
                     ForEach(AppTab.allCases, id: \.self) { tab in
                         Text(tab.rawValue.uppercased())

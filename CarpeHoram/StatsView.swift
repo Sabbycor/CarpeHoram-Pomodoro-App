@@ -16,12 +16,12 @@ struct StatsView: View {
             VStack {
                 
                 Text("Analitycs")
-                    .font(.custom("Palatino", size: 55))
+                    .font(.custom("Palatino", size: 50))
                     .bold()
                     .foregroundColor(.ink)
                 
                 Text("REVIEW YOUR EFFORT HERE")
-                    .font(.custom("SF Pro", size: 20))
+                    .font(.custom("SF Pro", size: 15))
                     .fontWeight(.ultraLight)
                 
             }
